@@ -656,7 +656,8 @@ details[open] [data-chev]{transform:rotate(45deg) !important;}
     return "Hi Mooove Removals! I'd like a free quote.\n\n" +
       L('Name', v('f-name')) + L('Phone', v('f-phone')) + L('From', v('f-from')) +
       L('To', v('f-to')) + L('Date', v('f-date')) + L('Move size', v('f-size')) +
-      L('Details', v('f-details'));
+      L('Details', v('f-details')) +
+      (window.MV_ATTR && window.MV_ATTR() ? '\nRef: ' + window.MV_ATTR() : '');
   }
 
   function done(title, text) {
@@ -733,6 +734,89 @@ details[open] [data-chev]{transform:rotate(45deg) !important;}
     }
     done('Text us on 0410 342 539', 'SMS only opens on a phone. We&rsquo;ve copied your details to the clipboard &mdash; text them to 0410 342 539, or send them on WhatsApp.');
   });
+})();
+</script>
+
+
+<!-- ===================== CONVERSION TRACKING ===================== -->
+<script>
+(function () {
+  /* ------------------------------------------------------------------
+     Google Ads. Both are EMPTY on purpose: until the Ads account exists,
+     only the GA4 events below fire. Paste the conversion ID and the five
+     labels from Google Ads > Goals > Conversions, and the Ads tag starts
+     sending without any other change to the page.
+     ------------------------------------------------------------------ */
+  var ADS_ID = '';
+  var ADS_LABELS = { click_call: '', click_sms: '', click_whatsapp: '', click_email: '', submit_quote: '' };
+
+  var KEY = 'mv_attr';
+  var PARAMS = ['gclid', 'wbraid', 'gbraid', 'fbclid',
+                'utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content'];
+
+  /* Read the click ids / UTMs off the landing URL and keep them for the
+     whole visit, so a lead that converts three pages later is still
+     attributed to the ad that paid for the click. */
+  function capture() {
+    var stored = null;
+    try { stored = JSON.parse(sessionStorage.getItem(KEY)); } catch (e) {}
+    var q = new URLSearchParams(location.search), found = {}, n = 0;
+    PARAMS.forEach(function (p) { var v = q.get(p); if (v) { found[p] = v; n++; } });
+    if (!n) return stored;
+    found.landing = location.pathname;
+    try { sessionStorage.setItem(KEY, JSON.stringify(found)); } catch (e) {}
+    return found;
+  }
+  var attr = capture();
+
+  /* Compact source string. The quote form has no backend — it opens the
+     visitor's SMS app — so this rides along inside the message itself and
+     is the only attribution that survives to the inbox. */
+  window.MV_ATTR = function () {
+    if (!attr) return '';
+    var id = attr.gclid || attr.wbraid || attr.gbraid;
+    if (id) return 'google-ads/' + id;
+    if (attr.fbclid) return 'meta/' + attr.fbclid;
+    return [attr.utm_source, attr.utm_medium, attr.utm_campaign].filter(Boolean).join('/');
+  };
+
+  if (typeof gtag !== 'function') return;
+
+  if (ADS_ID) {
+    var s = document.createElement('script');
+    s.async = true;
+    s.src = 'https://www.googletagmanager.com/gtag/js?id=' + ADS_ID;
+    document.head.appendChild(s);
+    gtag('config', ADS_ID);
+  }
+
+  function track(action, label) {
+    var p = { event_category: 'lead', event_label: label || '', page_path: location.pathname };
+    if (attr) {
+      if (attr.utm_source) p.utm_source = attr.utm_source;
+      if (attr.utm_campaign) p.utm_campaign = attr.utm_campaign;
+      p.paid = !!(attr.gclid || attr.wbraid || attr.gbraid || attr.fbclid);
+    }
+    gtag('event', action, p);
+    if (ADS_ID && ADS_LABELS[action]) {
+      gtag('event', 'conversion', { send_to: ADS_ID + '/' + ADS_LABELS[action] });
+    }
+  }
+
+  /* tel:, sms: and mailto: are NOT counted as outbound links by GA4
+     enhanced measurement, so every contact click is wired by hand. */
+  document.addEventListener('click', function (e) {
+    var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+    if (!a) return;
+    var href = a.getAttribute('href') || '';
+    if (href.indexOf('tel:') === 0) track('click_call', href.slice(4));
+    else if (href.indexOf('sms:') === 0) track('click_sms', href.slice(4));
+    else if (href.indexOf('mailto:') === 0) track('click_email', href.slice(7));
+    else if (/wa\.me|api\.whatsapp\.com/.test(href)) track('click_whatsapp', 'whatsapp');
+  }, true);
+
+  var form = document.getElementById('quoteForm');
+  if (form) form.addEventListener('submit', function () { track('submit_quote', 'quote_form'); }, true);
 })();
 </script>
 
