@@ -197,6 +197,10 @@ details[open] [data-chev]{transform:rotate(45deg) !important;}
   .footer-grid div{align-items:center;}
   .footer-bottom{justify-content:center !important;text-align:center;}
 }
+/* Wide desktop: cap at 4 columns so the 12 gallery cells tile without gaps */
+@media(min-width:1200px){
+  .gallery-grid{grid-template-columns:repeat(4,1fr) !important;}
+}
 </style>
 </head>
 <body>
@@ -421,11 +425,11 @@ details[open] [data-chev]{transform:rotate(45deg) !important;}
     <div class="gallery-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));grid-auto-rows:200px;grid-auto-flow:dense;gap:14px;">
       <img src="images/photo17.jpg" alt="Wardrobe wrapped in moving blankets and shrink wrap by Sydney removalists" style="width:100%;height:100%;grid-row:span 2;display:block;object-fit:cover;border-radius:14px;">
       <img src="images/photo14.jpg" alt="Mooove Removals truck loaded with boxes and mattresses at night in Sydney" style="width:100%;height:100%;display:block;object-fit:cover;border-radius:14px;">
+      <img class="gallery-wide" src="images/photo20.jpg" alt="Wrapped sofa loaded and secured inside a removalist truck" style="width:100%;height:100%;grid-column:span 2;display:block;object-fit:cover;border-radius:14px;">
+      <img src="images/photo18.jpg" alt="Boxes packed into a storage module by Mooove Removals" style="width:100%;height:100%;grid-row:span 2;display:block;object-fit:cover;border-radius:14px;">
       <img src="images/photo15.jpg" alt="Sofa wrapped and protected for a Sydney house move" style="width:100%;height:100%;display:block;object-fit:cover;border-radius:14px;">
       <img src="images/photo16.jpg" alt="Labelled fragile boxes stacked in a Sydney storage unit" style="width:100%;height:100%;display:block;object-fit:cover;border-radius:14px;">
       <img src="images/photo19.jpg" alt="Sideboard blanket-wrapped for transport during a Sydney removal" style="width:100%;height:100%;display:block;object-fit:cover;border-radius:14px;">
-      <img src="images/photo18.jpg" alt="Boxes packed into a storage module by Mooove Removals" style="width:100%;height:100%;grid-row:span 2;display:block;object-fit:cover;border-radius:14px;">
-      <img class="gallery-wide" src="images/photo20.jpg" alt="Wrapped sofa loaded and secured inside a removalist truck" style="width:100%;height:100%;grid-column:span 2;display:block;object-fit:cover;border-radius:14px;">
       <img class="gallery-wide" src="images/photo21.jpg" alt="Inside a Mooove Removals moving truck in Sydney" style="width:100%;height:100%;grid-column:span 2;display:block;object-fit:cover;border-radius:14px;">
     </div>
   </div>
